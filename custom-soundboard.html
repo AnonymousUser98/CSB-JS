@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>CSB-JS</title>
+<style>
+  body {
+    font-family: sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+    background: #f5f5f5;
+  }
+  h1 {
+    margin-bottom: 20px;
+  }
+  .keys {
+    display: grid;
+    grid-template-columns: repeat(5, 80px);
+    gap: 15px;
+  }
+  .key {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    font-size: 24px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.1s;
+  }
+  .key:active {
+    transform: scale(0.9);
+  }
+</style>
+</head>
+<body>
+<h1>Soundboard</h1>
+<div class="keys">
+  <div class="key" data-key="1">1</div>
+  <div class="key" data-key="2">2</div>
+  <div class="key" data-key="3">3</div>
+  <div class="key" data-key="4">4</div>
+  <div class="key" data-key="5">5</div>
+  <div class="key" data-key="6">6</div>
+  <div class="key" data-key="7">7</div>
+  <div class="key" data-key="8">8</div>
+  <div class="key" data-key="9">9</div>
+  <div class="key" data-key="0">0</div>
+</div>
+
+<script>
+  // Preload audio files for keys 1-9 and 0
+  const audioMap = {};
+  const validKeys = ["1","2","3","4","5","6","7","8","9","0"];
+
+  validKeys.forEach(key => {
+    const fileName = `sound${key}.wav`;
+    const fallbackMP3 = `sound${key}.mp3`;
+    const fallbackFLAC = `sound${key}.flac`;
+
+    // Create audio element with fallback sources
+    const audio = document.createElement('audio');
+
+    const wavSrc = document.createElement('source');
+    wavSrc.src = fileName;
+    wavSrc.type = 'audio/wav';
+
+    const mp3Src = document.createElement('source');
+    mp3Src.src = fallbackMP3;
+    mp3Src.type = 'audio/mpeg';
+
+    const flacSrc = document.createElement('source');
+    flacSrc.src = fallbackFLAC;
+    flacSrc.type = 'audio/flac';
+
+    audio.appendChild(wavSrc);
+    audio.appendChild(mp3Src);
+    audio.appendChild(flacSrc);
+
+    audioMap[key] = audio;
+  });
+
+  function playSound(key) {
+    const audio = audioMap[key];
+    if (!audio) return;
+    audio.currentTime = 0;
+    audio.play().catch(err => console.error("Audio play error:", err));
+  }
+
+  // Click events
+  document.querySelectorAll('.key').forEach(el => {
+    el.addEventListener('click', () => {
+      playSound(el.dataset.key);
+    });
+  });
+
+  // Keyboard events
+  document.addEventListener('keydown', e => {
+    if (validKeys.includes(e.key)) {
+      playSound(e.key);
+      const keyDiv = document.querySelector(`.key[data-key='${e.key}']`);
+      if (keyDiv) {
+        keyDiv.classList.add('active-temp');
+        setTimeout(() => keyDiv.classList.remove('active-temp'), 100);
+      }
+    }
+  });
+</script>
+</body>
+</html>
